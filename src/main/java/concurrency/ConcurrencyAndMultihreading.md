@@ -45,3 +45,59 @@ and improved performance.
 
 One task doesn't have to complete, before another one can start,
 and **multiple threads can make incremental progress**.
+
+## Java's Threads
+These are the fundamental building blocks, to support concurrency,
+in a Java application.
+
+### The java.util.Thread Class
+This class implements the Runnable interface, which has a single
+abstract method, the run method, it simply executes some code,
+without parameterized input or output.
+
+```java
+Thread thread = Thread.currentThread();
+```
+Returns an instance of the currently running thread.
+
+#### Creating a Thread Instance
+- Extend the Thread.class, and create an instance of this new
+subclass.
+- Create new instance of Thread, and pass it any instance that
+implements the Runnable interface. This includes passing a
+lambda expression.
+- Use a Executor, to create one or more threads for you.
+
+> **Runnable is a Functional interface**\
+> It is important to recognize that Runnable is a functional
+> interface.\
+> Its functional method, or its single access method, is the
+> run method.\
+> Anywhere you see a Runnable type, it is a target for a
+> lambda expression.
+
+#### The difference between executing run and start on a thread
+There´s a big difference between calling `run()` and `start()`.\
+If you execute the **run** method, it's executed
+**synchronously**, by the running thread it's invoked from.\
+If you want your code to be run **asynchronously, you must call
+the start method**.
+
+### Thread Priority
+Is a value from 1 to 10.\
+The Thread class has three pre-defined priorities, included
+constants.
+
+- `Thread.MIN_PRIORITY` = 1 (low)
+- `Thread.NORM_PRIORITY` = 5 (default)
+- `Thread.MAX_PRIORITY` = 10 (high)
+
+Higher-priority threads have a better chance of being scheduled,
+by a thread scheduler, over the lower-priority threads.
+
+However, priority behavior can vary across different operating
+systems and JVM implementations. You can think of this
+priority as more of a suggestion, to the thread management process.
+
+### Thread States
+
