@@ -11,40 +11,60 @@ public class RunningThreadsLecture {
                 System.out.print(". ");
                 try {
                     Thread.sleep(500L);
-                    System.out.println("Inside – Thread State = " + Thread.currentThread().getState());
                 } catch (InterruptedException e) {
-                    System.out.println("\nInside! – Whoops!! " + name + " interrupted.");
-                    System.out.println("Inside! – Thread State = " + Thread.currentThread().getState());
+                    System.out.println("\nWhoops!! " + name + " interrupted.");
+                    Thread.currentThread().interrupt();
                     return;
                 }
             }
             System.out.println("\n" + name + " completed.");
         });
 
-        System.out.println("Main thread running");
-        try {
-            System.out.println("Main thread paused for one second");
-            Thread.sleep(1000L);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-        System.out.println(thread.getName() + " starting");
-        thread.start();
-        // Interrupt 'thread' only if it is taking longer than 3 seconds
-        final long startStamp = System.currentTimeMillis();
-        while (thread.isAlive()) {
-            System.out.println("\nOutside – Waiting for thread to complete");
+        final Thread threadInstall = new Thread(() -> {
             try {
-                Thread.sleep(1000L);
-                System.out.println("Outside – Thread State = " + thread.getState());
-                if (System.currentTimeMillis() - startStamp > 2000L) {
-                    thread.interrupt();
+                for (int i = 0; i < 3; i++) {
+                    Thread.sleep(250L);
+                    System.out.println("Installation Step " + (i + 1) + " is completed.");
                 }
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
+        }, "ThreadInstall");
+
+        Thread threadMonitor = new Thread(() -> {
+            final long startStamp = System.currentTimeMillis();
+            while (thread.isAlive()) {
+                try {
+                    Thread.sleep(1000L);
+                    if (System.currentTimeMillis() - startStamp > 8000L) {
+                        thread.interrupt();
+                    }
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
+
+        System.out.println(thread.getName() + " starting");
+        thread.start();
+        threadMonitor.start();
+        /*
+        This method lets create task dependencies, waiting until
+        a previous asynchronous task finishes, before any thread
+        will be launched.
+         */
+        try {
+            thread.join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         }
-        System.out.println("End – Thread State = " + thread.getState());
+
+        if (!thread.isInterrupted()) {
+            threadInstall.start();
+        } else {
+            System.out.println("Previous thread was interrupted, " + threadInstall.getName() +
+                    " can't run.");
+        }
     }
 
 }
