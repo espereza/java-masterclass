@@ -100,4 +100,14 @@ systems and JVM implementations. You can think of this
 priority as more of a suggestion, to the thread management process.
 
 ### Thread States
-
+Thread states on `Thread.State`
+- `NEW` a thread that has not yet started is in this state.
+- `RUNNABLE` a thread executing in the JVM is in this state.
+- `BLOCKED` a thread that is blocked waiting for a monitor lock\
+is in this state.
+- `WAITING` a thread that is waiting indefinitely for another\
+thread to perform a particular action is in this state.
+- `TIMED_WAITING` a thread that is waiting for another thread\
+to perform an action for up to a specified waiting time\
+is in this state.
+- `TERMINATED` a thread that has exited is in this state.
